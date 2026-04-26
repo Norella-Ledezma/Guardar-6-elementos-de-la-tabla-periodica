@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gases Nobles</title>
+    
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background-color: #cfcfd1;
+        }
+
+        .titulos {
+            background-color: rgb(214, 168, 212);
+            padding: 10px;
+            text-align: center;
+        }
+
+        .contenedor {
+            display: flex;
+            width: 100%;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .izq {
+            flex: 2;
+            display: flex;
+            flex-wrap: wrap; /* salto de linea */
+            gap: 20px; /* Espacio entre cuadrados */
+            justify-content: flex-start;
+        }
+
+        .der {
+            flex: 1;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        /* envoltorio */
+        .cuadrado-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .cuadrado-int {
+            position: relative; 
+            width: 150px;
+            height: 150px;
+            background-color: #3b2554;
+            color: white; 
+            box-sizing: border-box; 
+            border: 2px solid #28173d;
+        }
+
+        /* info */
+        .numero-atomico {
+            position: absolute;
+            top: 8px;
+            left: 10px;
+            font-size: 24px;
+        }
+        .niveles {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            font-size: 18px;
+        }
+        .simbolo { 
+            position: absolute; 
+            top: 45%;
+            left: 50%; 
+            transform: translate(-50%, -50%); 
+            font-size: 60px; font-weight: bold; 
+        }
+        .info-inferior { 
+            position: absolute;
+            bottom: 8px;
+            left: 10px; 
+            display: flex;
+            flex-direction: column; 
+        }
+        .nombre { font-size: 20px; }
+        .peso { font-size: 16px; }
+
+        /* estilo del formulario */
+        .der label {
+            display: block;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        .der input {
+            width: 100%;
+            padding: 5px;
+            margin-top: 5px;
+            box-sizing: border-box;
+        }
+        button {
+            cursor: pointer;
+            padding: 5px 10px;
+            background-color: #3b2554;
+            color: white;
+            border-radius: 4px;
+        }
+        button:hover { background-color: #553578; }
+    </style>
+</head>
+
+<body>
+
+    <div class="titulos">
+        <h2>Gases Nobles</h2>
+        <h4>Por: Norella Ledezma Morales</h4>
+    </div>
+
+    <!--donde se colocan los cuadrados cuando inicializa la pagina-->
+    <div class="contenedor">
+        <div class="izq" id="contenedor-cuadrados"></div>
+
+        <!--formulario para editar-->
+        <div class="der">
+            <h3>Editor de Elementos</h3>
+            <label for="siglas">Símbolo químico:</label>
+            <input type="text" id="siglas" placeholder="Ej: He">
+            
+            <label for="nombre">Nombre:</label>
+            <input type="text" id="nombre" placeholder="Ej: Helio">
+            
+            <label for="nivel">Niveles de Energía:</label>
+            <input type="number" id="nivel" placeholder="Ej: 2">
+            
+            <label for="peso">Peso atómico más Alto:</label>
+            <input type="number" step="0.0001" id="peso" placeholder="Ej: 4.0026">
+            
+            <label for="numero">Número Atómico:</label>
+            <input type="number" id="numero" placeholder="Ej: 2">
+        </div>
+    </div>
+    
+<script>
+    //lista de listas
+    //cada cuadrado se considera una lista diferente que se guarda en una super lista
+    let datosGases = JSON.parse(localStorage.getItem("GasesNobles")) || [{}, {}, {}, {}, {}, {}];
+
+    
+    function renderizarCuadrados() {
+        const contenedor = document.getElementById("contenedor-cuadrados");
+        contenedor.innerHTML = ""; // limpiar
+
+        // recorrer lista y crear html del cuadrado segun la cantidad que hay en la lista
+        //imprime la info si hay info en la lista, sino, x
+        datosGases.forEach((gas, index) => {
+            const htmlCuadrado = `
+                <div class="cuadrado-wrapper">
+                    <div class="cuadrado-int">
+                        <div class="numero-atomico">${gas.numero || 'x'}</div>
+                        <div class="niveles">${gas.nivel || 'x'}</div>
+                        <div class="simbolo">${gas.siglas || 'xx'}</div>
+                        <div class="info-inferior">
+                            <span class="nombre">${gas.nombre || 'x'}</span>
+                            <span class="peso">${gas.peso || 'x'}</span>
+                        </div>
+                    </div>
+                    <button onclick="guardar(${index})">Guardar Cambios</button>
+                </div>
+            `;
+            // cuadro al lado
+            contenedor.innerHTML += htmlCuadrado;
+        });
+    }
+
+    // se guarda en el cuadrado que se aplica
+    function guardar(indice) {
+        let nuevoGas = {
+            siglas: document.getElementById("siglas").value,
+            nombre: document.getElementById("nombre").value,
+            nivel: document.getElementById("nivel").value,
+            peso: document.getElementById("peso").value,
+            numero: document.getElementById("numero").value
+        };
+
+       //guardar datos nuevos
+        datosGases[indice] = nuevoGas;
+
+        // convertir lista a texto y guardar
+        localStorage.setItem("GasesNobles", JSON.stringify(datosGases));
+
+        // limpiar formulario
+        document.getElementById("siglas").value = "";
+        document.getElementById("nombre").value = "";
+        document.getElementById("nivel").value = "";
+        document.getElementById("peso").value = "";
+        document.getElementById("numero").value = "";
+
+        //renderizar para el cambio
+        renderizarCuadrados();
+        
+    }
+
+    //funcion de renderizar cuadrados
+    renderizarCuadrados();
+
+</script>
+</body>
+</html>
